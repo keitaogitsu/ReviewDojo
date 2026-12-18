@@ -22,7 +22,7 @@ class ReviewChallenge(Base):
     code_length: Mapped[str] = mapped_column(String(32))
     scenario: Mapped[str] = mapped_column(Text)
     original_code: Mapped[str] = mapped_column(Text)
-    hidden_issues: Mapped[dict] = mapped_column(JSON)
+    hidden_issues: Mapped[list[dict]] = mapped_column(JSON)
     model_review: Mapped[str] = mapped_column(Text)
     model_refactor_policy: Mapped[str] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())

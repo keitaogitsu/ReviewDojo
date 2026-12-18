@@ -1,0 +1,488 @@
+[
+  {
+    "id": "seed-beginner-001",
+    "user_id": null,
+    "language": "typescript",
+    "difficulty": "beginner",
+    "focus_area": "bug",
+    "code_length": "short",
+    "scenario": "ユーザー登録フォームの入力を整形して保存するTypeScriptコードです。",
+    "original_code": "type UserInput = {\n  name?: string;\n  email?: string;\n  age?: number;\n};\n\nexport function saveUser(input: UserInput) {\n  const data: any = {};\n\n  if (input.name) {\n    data.name = input.name.trim();\n  }\n\n  data.email = input.email!.toLowerCase();\n  data.age = input.age || 18;\n\n  console.log(\"saving user\", data);\n  return fetch(\"/api/users\", {\n    method: \"POST\",\n    body: JSON.stringify(data),\n  });\n}\n",
+    "hidden_issues": [
+      {
+        "title": "入力検証が不足している",
+        "description": "emailの存在確認なしに非nullアサーションを使っており、未入力時に実行時エラーになります。",
+        "severity": "high",
+        "suggestion": "API呼び出し前に必須項目を検証し、失敗時は明確なエラーを返します。"
+      },
+      {
+        "title": "デフォルト値の扱いが不正確",
+        "description": "age || 18 は 0 を18に置き換えるため、境界値を正しく扱えません。",
+        "severity": "medium",
+        "suggestion": "未指定だけを補完するために nullish coalescing を使います。"
+      },
+      {
+        "title": "責務が混ざっている",
+        "description": "入力整形、検証、API通信、ログ出力が1つの関数にまとまっています。",
+        "severity": "medium",
+        "suggestion": "検証とペイロード作成を別関数に分けます。"
+      }
+    ],
+    "model_review": "email未入力時の実行時エラー、ageの境界値、関数責務の混在を優先して指摘するとよい問題です。",
+    "model_refactor_policy": "必須項目を先に検証し、??でデフォルト値を扱い、ペイロード作成と通信処理を分離します。"
+  },
+  {
+    "id": "seed-beginner-002",
+    "user_id": null,
+    "language": "typescript",
+    "difficulty": "beginner",
+    "focus_area": "readability",
+    "code_length": "short",
+    "scenario": "商品価格を表示用文字列に変換するユーティリティ関数です。",
+    "original_code": "export function formatPrice(price?: number, taxRate?: number) {\n  let p = price || 0;\n  let tax = taxRate || 0.1;\n  let total = p + p * tax;\n\n  if (total < 1000) {\n    return \"yen \" + Math.round(total);\n  } else {\n    return \"yen \" + Math.round(total);\n  }\n}\n",
+    "hidden_issues": [
+      {
+        "title": "デフォルト値の指定が曖昧",
+        "description": "priceやtaxRateに0を指定しても || により別の値へ置き換わります。",
+        "severity": "medium",
+        "suggestion": "未指定の場合だけ初期値を使うため ?? を使います。"
+      },
+      {
+        "title": "条件分岐が重複している",
+        "description": "ifとelseで同じreturnをしており、分岐の意味がありません。",
+        "severity": "low",
+        "suggestion": "不要な分岐を削除し、1つのreturnにまとめます。"
+      },
+      {
+        "title": "表示形式が固定されている",
+        "description": "通貨表記が文字列連結で固定されており、ロケールや通貨変更に弱いです。",
+        "severity": "low",
+        "suggestion": "Intl.NumberFormatを使うか、少なくとも通貨表記を定数化します。"
+      }
+    ],
+    "model_review": "0を有効値として扱えないデフォルト値、無意味な分岐、表示形式の固定化を指摘できるとよい問題です。",
+    "model_refactor_policy": "??で初期値を扱い、重複分岐を削除し、表示形式を明確な関数またはIntlに寄せます。"
+  },
+  {
+    "id": "seed-beginner-003",
+    "user_id": null,
+    "language": "typescript",
+    "difficulty": "beginner",
+    "focus_area": "readability",
+    "code_length": "short",
+    "scenario": "Todo一覧からアクティブな項目を取り出し、画面表示用に整形するコードです。",
+    "original_code": "type Todo = {\n  id: string;\n  title?: string;\n  done: boolean;\n};\n\nexport function getActiveTodoLabels(todos: Todo[]) {\n  const result: string[] = [];\n\n  for (let i = 0; i < todos.length; i++) {\n    if (todos[i].done === false) {\n      result.push(todos[i].title!.trim().toUpperCase());\n    }\n  }\n\n  return result;\n}\n",
+    "hidden_issues": [
+      {
+        "title": "title未設定時に実行時エラーになる",
+        "description": "titleに非nullアサーションを使っており、未設定や空文字の扱いが不明確です。",
+        "severity": "high",
+        "suggestion": "titleを検証し、未設定のTodoを除外するか代替表示を決めます。"
+      },
+      {
+        "title": "意図が読み取りにくいループ",
+        "description": "filterとmapで表せる処理を手続き的に書いており、処理の目的が埋もれています。",
+        "severity": "low",
+        "suggestion": "filterとmapを使い、アクティブ抽出と表示整形を明確にします。"
+      },
+      {
+        "title": "表示ルールが関数内に直書きされている",
+        "description": "trimやtoUpperCaseの表示ルールが固定され、変更時に影響範囲が分かりにくいです。",
+        "severity": "low",
+        "suggestion": "ラベル整形を小さな関数に分けます。"
+      }
+    ],
+    "model_review": "title未設定時のバグ、ループの可読性、表示整形ルールの分離を指摘するとよい問題です。",
+    "model_refactor_policy": "titleの存在を安全に扱い、filter/mapで目的を表現し、ラベル整形を分けます。"
+  },
+  {
+    "id": "seed-beginner-004",
+    "user_id": null,
+    "language": "typescript",
+    "difficulty": "beginner",
+    "focus_area": "bug",
+    "code_length": "short",
+    "scenario": "クーポン種別に応じて注文金額から割引額を計算するコードです。",
+    "original_code": "export function calculateDiscount(total: number, couponType: string) {\n  let discount = 0;\n\n  if (couponType === \"student\") {\n    discount = total * 0.2;\n  }\n  if (couponType === \"new\") {\n    discount = 1000;\n  }\n  if (couponType === \"vip\") {\n    discount = total * 0.3;\n  }\n\n  return total - discount;\n}\n",
+    "hidden_issues": [
+      {
+        "title": "入力値の検証がない",
+        "description": "totalが負数やNaNでもそのまま計算され、不正な金額が返る可能性があります。",
+        "severity": "high",
+        "suggestion": "totalが0以上の有限数か検証します。"
+      },
+      {
+        "title": "クーポン種別が型で制限されていない",
+        "description": "couponTypeが任意のstringのため、無効な値でも静かに割引なしとして処理されます。",
+        "severity": "medium",
+        "suggestion": "union型で有効なクーポン種別を表現し、未知の値を扱います。"
+      },
+      {
+        "title": "割引後金額が負数になる可能性がある",
+        "description": "定額割引が注文金額を超えても下限がなく、負の金額を返す可能性があります。",
+        "severity": "medium",
+        "suggestion": "Math.maxなどで0未満にならないようにします。"
+      }
+    ],
+    "model_review": "金額の入力検証、クーポン種別の型、安全な下限処理を中心に指摘するとよい問題です。",
+    "model_refactor_policy": "CouponTypeのunion型を導入し、金額を検証し、割引後の下限を0にします。"
+  },
+  {
+    "id": "seed-beginner-005",
+    "user_id": null,
+    "language": "typescript",
+    "difficulty": "beginner",
+    "focus_area": "design",
+    "code_length": "short",
+    "scenario": "問い合わせフォームの内容をAPIへ送信するフロントエンド側のコードです。",
+    "original_code": "type ContactInput = {\n  email: string;\n  message: string;\n};\n\nexport async function sendContact(input: ContactInput) {\n  if (input.email.indexOf(\"@\") === -1) {\n    alert(\"bad email\");\n    return;\n  }\n\n  const response = await fetch(\"/api/contact\", {\n    method: \"POST\",\n    body: JSON.stringify(input),\n  });\n\n  return response.json();\n}\n",
+    "hidden_issues": [
+      {
+        "title": "エラー処理が不足している",
+        "description": "fetch失敗やHTTPエラー時の扱いがなく、呼び出し側が失敗を判断しにくいです。",
+        "severity": "high",
+        "suggestion": "response.okを確認し、失敗時は明確なエラーを返すかthrowします。"
+      },
+      {
+        "title": "UI処理と通信処理が混ざっている",
+        "description": "alertをAPI関数内で呼んでおり、UI以外から再利用しにくくテストもしづらいです。",
+        "severity": "medium",
+        "suggestion": "入力検証結果を返し、表示は呼び出し側に任せます。"
+      },
+      {
+        "title": "Content-Typeが指定されていない",
+        "description": "JSONを送っているのにヘッダーがなく、バックエンド側で正しく解釈されない可能性があります。",
+        "severity": "medium",
+        "suggestion": "Content-Type: application/json を明示します。"
+      }
+    ],
+    "model_review": "通信失敗時のエラー処理、UIとAPI責務の混在、JSONヘッダー不足を指摘するとよい問題です。",
+    "model_refactor_policy": "入力検証をUIから切り離し、fetchの失敗とHTTPエラーを扱い、JSONヘッダーを追加します。"
+  },
+  {
+    "id": "seed-intermediate-001",
+    "user_id": null,
+    "language": "typescript",
+    "difficulty": "intermediate",
+    "focus_area": "performance",
+    "code_length": "medium",
+    "scenario": "注文一覧を顧客ごとの合計金額に集計する管理画面用コードです。",
+    "original_code": "type Order = {\n  id: string;\n  customerId: string;\n  total: number;\n  status: \"paid\" | \"cancelled\";\n};\n\nexport function buildCustomerSummaries(orders: Order[]) {\n  const summaries: { customerId: string; total: number; count: number }[] = [];\n\n  for (const order of orders) {\n    if (order.status !== \"paid\") {\n      continue;\n    }\n\n    const existing = summaries.find((summary) => summary.customerId === order.customerId);\n    if (existing) {\n      existing.total += order.total;\n      existing.count += 1;\n    } else {\n      summaries.push({ customerId: order.customerId, total: order.total, count: 1 });\n    }\n  }\n\n  return summaries.sort((a, b) => b.total - a.total);\n}\n",
+    "hidden_issues": [
+      {
+        "title": "集計がO(n^2)になっている",
+        "description": "注文ごとにsummaries.findを実行しており、データ件数が増えると遅くなります。",
+        "severity": "high",
+        "suggestion": "Mapを使ってcustomerIdごとにO(1)で集計します。"
+      },
+      {
+        "title": "金額の妥当性を検証していない",
+        "description": "totalが負数やNaNでも集計され、管理画面の合計が壊れる可能性があります。",
+        "severity": "medium",
+        "suggestion": "集計前に有効な金額か検証するか、不正データの扱いを決めます。"
+      },
+      {
+        "title": "戻り値の型がインラインで読みにくい",
+        "description": "集計結果の型が関数内に直接書かれており、利用箇所が増えると保守しにくいです。",
+        "severity": "low",
+        "suggestion": "CustomerSummary型を定義します。"
+      }
+    ],
+    "model_review": "findによるO(n^2)集計、金額検証、戻り値型の明確化を指摘できるとよい問題です。",
+    "model_refactor_policy": "CustomerSummary型を作り、Mapで集計し、不正な金額の扱いを明示します。"
+  },
+  {
+    "id": "seed-intermediate-002",
+    "user_id": null,
+    "language": "typescript",
+    "difficulty": "intermediate",
+    "focus_area": "bug",
+    "code_length": "medium",
+    "scenario": "ショッピングカート内の商品数量を更新する状態更新関数です。",
+    "original_code": "type CartItem = {\n  productId: string;\n  quantity: number;\n  price: number;\n};\n\nexport function updateCartItem(items: CartItem[], productId: string, quantity: number) {\n  const item = items.find((current) => current.productId === productId);\n\n  if (item) {\n    item.quantity = quantity;\n  } else {\n    items.push({ productId, quantity, price: 0 });\n  }\n\n  return items;\n}\n",
+    "hidden_issues": [
+      {
+        "title": "引数の配列を直接変更している",
+        "description": "itemsを破壊的に更新しており、Reactなどの状態管理で変更検知が壊れる可能性があります。",
+        "severity": "high",
+        "suggestion": "新しい配列と新しい要素オブジェクトを返します。"
+      },
+      {
+        "title": "数量の検証がない",
+        "description": "0、負数、小数、NaNなどがそのまま入るため、カート状態が不正になります。",
+        "severity": "high",
+        "suggestion": "数量が正の整数か検証し、0を削除扱いにするか仕様を決めます。"
+      },
+      {
+        "title": "存在しない商品の価格を0にしている",
+        "description": "価格情報なしに商品を追加しており、合計金額が不正になります。",
+        "severity": "medium",
+        "suggestion": "商品追加には価格付きの商品情報を渡すか、存在しない場合はエラーにします。"
+      }
+    ],
+    "model_review": "破壊的更新、数量バリデーション、price: 0での不正な商品追加を指摘するとよい問題です。",
+    "model_refactor_policy": "immutableな更新にし、数量の仕様を明確に検証し、商品追加に必要な情報を型で表します。"
+  },
+  {
+    "id": "seed-intermediate-003",
+    "user_id": null,
+    "language": "typescript",
+    "difficulty": "intermediate",
+    "focus_area": "bug",
+    "code_length": "medium",
+    "scenario": "検索画面の入力値からAPIリクエスト用のクエリ文字列を組み立てるコードです。",
+    "original_code": "type SearchParams = {\n  keyword?: string;\n  category?: string;\n  page?: number;\n};\n\nexport function buildSearchUrl(params: SearchParams) {\n  let url = \"/api/search?\";\n\n  if (params.keyword) {\n    url += \"keyword=\" + params.keyword + \"&\";\n  }\n  if (params.category) {\n    url += \"category=\" + params.category + \"&\";\n  }\n\n  url += \"page=\" + (params.page || 1);\n  return url;\n}\n",
+    "hidden_issues": [
+      {
+        "title": "クエリ値がエンコードされていない",
+        "description": "空白、&、=などを含む検索語でURLが壊れたり、意図しないパラメータになります。",
+        "severity": "high",
+        "suggestion": "URLSearchParamsを使って安全に組み立てます。"
+      },
+      {
+        "title": "pageのデフォルト値が曖昧",
+        "description": "params.page || 1 により0が1に置き換わり、負数や小数も検証されません。",
+        "severity": "medium",
+        "suggestion": "pageは正の整数か検証し、未指定だけ1にします。"
+      },
+      {
+        "title": "文字列連結で保守しにくい",
+        "description": "条件が増えるほど末尾の&や順序管理が複雑になります。",
+        "severity": "medium",
+        "suggestion": "URLSearchParamsにパラメータ追加を委ねます。"
+      }
+    ],
+    "model_review": "URLエンコード不足、page検証、文字列連結の保守性を指摘するとよい問題です。",
+    "model_refactor_policy": "URLSearchParamsで組み立て、pageの妥当性を確認し、未指定時の初期値を??で扱います。"
+  },
+  {
+    "id": "seed-intermediate-004",
+    "user_id": null,
+    "language": "typescript",
+    "difficulty": "intermediate",
+    "focus_area": "performance",
+    "code_length": "medium",
+    "scenario": "ユーザーID一覧からプロフィールを取得し、表示用に整形するコードです。",
+    "original_code": "type Profile = {\n  id: string;\n  name: string;\n  avatarUrl?: string;\n};\n\nasync function fetchProfile(id: string): Promise<Profile> {\n  const response = await fetch(`/api/profiles/${id}`);\n  return response.json();\n}\n\nexport async function loadProfileCards(ids: string[]) {\n  const cards: { id: string; title: string; image: string }[] = [];\n\n  for (const id of ids) {\n    const profile = await fetchProfile(id);\n    cards.push({\n      id: profile.id,\n      title: profile.name.toUpperCase(),\n      image: profile.avatarUrl || \"/default.png\",\n    });\n  }\n\n  return cards;\n}\n",
+    "hidden_issues": [
+      {
+        "title": "非同期処理が逐次実行されている",
+        "description": "プロフィール取得を1件ずつawaitしており、件数が増えると表示が遅くなります。",
+        "severity": "high",
+        "suggestion": "必要に応じてPromise.allで並列取得します。"
+      },
+      {
+        "title": "HTTPエラー処理がない",
+        "description": "response.okを確認せずJSON化しており、失敗時の挙動が不明確です。",
+        "severity": "high",
+        "suggestion": "HTTPステータスを確認し、失敗時の戻り値や例外を明確にします。"
+      },
+      {
+        "title": "空のnameを考慮していない",
+        "description": "nameが空文字でもそのまま表示用タイトルになり、画面上の表示品質が下がります。",
+        "severity": "low",
+        "suggestion": "表示名のフォールバックを定義します。"
+      }
+    ],
+    "model_review": "逐次awaitによる遅さ、HTTPエラー処理不足、表示名のフォールバック不足を指摘するとよい問題です。",
+    "model_refactor_policy": "fetchProfileでHTTPエラーを扱い、プロフィール取得を並列化し、表示整形を小さく分けます。"
+  },
+  {
+    "id": "seed-intermediate-005",
+    "user_id": null,
+    "language": "typescript",
+    "difficulty": "intermediate",
+    "focus_area": "design",
+    "code_length": "medium",
+    "scenario": "請求書の小計、税額、合計、表示文言をまとめて作るコードです。",
+    "original_code": "type InvoiceItem = {\n  name: string;\n  unitPrice: number;\n  quantity: number;\n};\n\nexport function createInvoiceSummary(items: InvoiceItem[]) {\n  let subtotal = 0;\n  let description = \"\";\n\n  for (const item of items) {\n    subtotal += item.unitPrice * item.quantity;\n    description += `${item.name}: ${item.quantity} items\\n`;\n  }\n\n  const tax = Math.floor(subtotal * 0.1);\n  const total = subtotal + tax;\n\n  return `Subtotal: ${subtotal}\\nTax: ${tax}\\nTotal: ${total}\\n${description}`;\n}\n",
+    "hidden_issues": [
+      {
+        "title": "計算と表示生成が混ざっている",
+        "description": "金額計算と文字列フォーマットを同じ関数で行っており、テストや再利用がしづらいです。",
+        "severity": "high",
+        "suggestion": "計算結果を返す関数と表示文字列を作る関数に分けます。"
+      },
+      {
+        "title": "明細値の検証がない",
+        "description": "unitPriceやquantityが負数、小数、NaNでも計算されてしまいます。",
+        "severity": "high",
+        "suggestion": "単価と数量の妥当性を検証します。"
+      },
+      {
+        "title": "税率と丸め処理が固定されている",
+        "description": "税率0.1とMath.floorが直書きで、仕様変更や国別対応に弱いです。",
+        "severity": "medium",
+        "suggestion": "税率と丸め方を定数や引数で明示します。"
+      }
+    ],
+    "model_review": "計算と表示の責務混在、明細値の検証不足、税率と丸めルールの固定化を指摘するとよい問題です。",
+    "model_refactor_policy": "明細検証、金額計算、表示生成を分け、税率と丸めルールを明示します。"
+  },
+  {
+    "id": "seed-advanced-001",
+    "user_id": null,
+    "language": "typescript",
+    "difficulty": "advanced",
+    "focus_area": "performance",
+    "code_length": "long",
+    "scenario": "商品詳細をAPIから取得し、簡易キャッシュして返すコードです。",
+    "original_code": "type Product = {\n  id: string;\n  name: string;\n  price: number;\n};\n\nconst cache: Record<string, Product> = {};\n\nexport async function getProduct(id: string) {\n  if (cache[id]) {\n    return cache[id];\n  }\n\n  const response = await fetch(`/api/products/${id}`);\n  const product = await response.json();\n  cache[id] = product;\n  return product;\n}\n\nexport function clearProduct(id: string) {\n  delete cache[id];\n}\n",
+    "hidden_issues": [
+      {
+        "title": "キャッシュの有効期限がない",
+        "description": "一度取得した商品が永続的に返されるため、価格や名称の変更が反映されません。",
+        "severity": "high",
+        "suggestion": "TTLや明示的な再検証戦略を導入します。"
+      },
+      {
+        "title": "同時リクエストを重複実行する",
+        "description": "同じidへの同時アクセス時にfetchが複数回走り、不要な負荷が発生します。",
+        "severity": "medium",
+        "suggestion": "in-flight Promiseを共有して重複リクエストを避けます。"
+      },
+      {
+        "title": "HTTPエラーとレスポンス検証がない",
+        "description": "失敗レスポンスや不正なJSONでもProductとしてキャッシュされる可能性があります。",
+        "severity": "high",
+        "suggestion": "response.okとレスポンス形状を検証してからキャッシュします。"
+      }
+    ],
+    "model_review": "TTLなしのキャッシュ、同時リクエスト重複、失敗レスポンスのキャッシュを指摘するとよい問題です。",
+    "model_refactor_policy": "TTL付きキャッシュ、in-flight Promise共有、HTTPエラーとレスポンス形状検証を実装します。"
+  },
+  {
+    "id": "seed-advanced-002",
+    "user_id": null,
+    "language": "typescript",
+    "difficulty": "advanced",
+    "focus_area": "design",
+    "code_length": "long",
+    "scenario": "決済サービスから届くWebhookを処理して注文ステータスを更新するコードです。",
+    "original_code": "type WebhookEvent = {\n  id: string;\n  type: string;\n  orderId: string;\n};\n\nconst processedEvents = new Set<string>();\n\nasync function updateOrderStatus(orderId: string, status: string) {\n  await fetch(`/api/orders/${orderId}`, {\n    method: \"PATCH\",\n    body: JSON.stringify({ status }),\n  });\n}\n\nexport async function handlePaymentWebhook(event: WebhookEvent) {\n  if (processedEvents.has(event.id)) {\n    return \"already processed\";\n  }\n\n  if (event.type === \"payment_succeeded\") {\n    await updateOrderStatus(event.orderId, \"paid\");\n  } else {\n    await updateOrderStatus(event.orderId, \"failed\");\n  }\n\n  processedEvents.add(event.id);\n  return \"ok\";\n}\n",
+    "hidden_issues": [
+      {
+        "title": "署名検証がない",
+        "description": "Webhookが本当に決済サービスから来たものか確認せず処理しており、不正更新のリスクがあります。",
+        "severity": "high",
+        "suggestion": "受信時に署名を検証し、検証済みイベントだけ処理します。"
+      },
+      {
+        "title": "冪等性がプロセスメモリに依存している",
+        "description": "processedEventsがメモリ上のSetなので、再起動や複数インスタンス環境で重複処理を防げません。",
+        "severity": "high",
+        "suggestion": "DBの一意制約など永続化された冪等性キーで重複処理を防ぎます。"
+      },
+      {
+        "title": "未知のイベントをfailed扱いしている",
+        "description": "payment_succeeded以外をすべてfailedにしており、返金や保留など別イベントで誤更新されます。",
+        "severity": "high",
+        "suggestion": "扱うイベント種別を明示し、未知のイベントは無視または安全に記録します。"
+      }
+    ],
+    "model_review": "Webhook署名検証、永続的な冪等性、未知イベントの安全な扱いを指摘するとよい問題です。",
+    "model_refactor_policy": "署名検証済みイベントだけを処理し、DBでイベントIDを一意管理し、イベント種別をswitchで明示します。"
+  },
+  {
+    "id": "seed-advanced-003",
+    "user_id": null,
+    "language": "typescript",
+    "difficulty": "advanced",
+    "focus_area": "bug",
+    "code_length": "long",
+    "scenario": "組織内ユーザーの権限から、操作可能かどうかを判定するコードです。",
+    "original_code": "type Role = \"owner\" | \"admin\" | \"member\" | \"guest\";\ntype Action = \"read\" | \"write\" | \"delete\";\n\ntype User = {\n  id: string;\n  role: Role;\n  suspended?: boolean;\n};\n\nexport function canPerform(user: User | null, action: Action) {\n  if (!user) {\n    return false;\n  }\n\n  if (user.role === \"owner\") {\n    return true;\n  }\n\n  if (action === \"read\") {\n    return true;\n  }\n\n  if (user.role === \"admin\" && action === \"write\") {\n    return true;\n  }\n\n  if (user.suspended) {\n    return false;\n  }\n\n  return false;\n}\n",
+    "hidden_issues": [
+      {
+        "title": "停止ユーザーの判定が遅い",
+        "description": "suspendedでもownerやreadではtrueが返り、停止中ユーザーが操作できてしまいます。",
+        "severity": "high",
+        "suggestion": "認証後すぐに停止状態を確認し、停止中なら常にfalseにします。"
+      },
+      {
+        "title": "権限ルールが条件分岐に埋もれている",
+        "description": "ロールとアクションの対応がif文に散らばり、権限追加時に漏れが起きやすいです。",
+        "severity": "medium",
+        "suggestion": "ロールごとの許可アクションをテーブル化します。"
+      },
+      {
+        "title": "delete権限の仕様が読み取りにくい",
+        "description": "deleteがownerだけ可能なのか、adminも可能なのかがコードから明確ではありません。",
+        "severity": "medium",
+        "suggestion": "権限表で各ロールの許可範囲を明示します。"
+      }
+    ],
+    "model_review": "停止ユーザー判定の順序バグ、権限ルールの見通し、delete仕様の曖昧さを指摘するとよい問題です。",
+    "model_refactor_policy": "停止状態を早期returnし、RoleからAction集合への権限マップで仕様を明示します。"
+  },
+  {
+    "id": "seed-advanced-004",
+    "user_id": null,
+    "language": "typescript",
+    "difficulty": "advanced",
+    "focus_area": "performance",
+    "code_length": "long",
+    "scenario": "アクセスログから日別のユニークユーザー数を集計する分析用コードです。",
+    "original_code": "type AccessLog = {\n  userId: string;\n  timestamp: string;\n};\n\nexport function countDailyActiveUsers(logs: AccessLog[]) {\n  const result: Record<string, number> = {};\n\n  for (const log of logs) {\n    const date = new Date(log.timestamp).toISOString().slice(0, 10);\n    const sameDayLogs = logs.filter((other) => {\n      return new Date(other.timestamp).toISOString().slice(0, 10) === date;\n    });\n    const users = sameDayLogs.map((item) => item.userId);\n    result[date] = Array.from(new Set(users)).length;\n  }\n\n  return result;\n}\n",
+    "hidden_issues": [
+      {
+        "title": "集計がO(n^2)になっている",
+        "description": "各ログごとにlogs.filterを実行しており、ログ量が増えると極端に遅くなります。",
+        "severity": "high",
+        "suggestion": "日付ごとにSetを持つMapへ1回のループで集計します。"
+      },
+      {
+        "title": "タイムゾーン仕様が暗黙になっている",
+        "description": "toISOStringでUTC日付に変換しており、プロダクト上の集計日とずれる可能性があります。",
+        "severity": "high",
+        "suggestion": "集計対象のタイムゾーンを引数や設定で明示します。"
+      },
+      {
+        "title": "不正なtimestampを扱っていない",
+        "description": "不正な日時文字列が入るとtoISOStringで例外になり、全体の集計が失敗します。",
+        "severity": "medium",
+        "suggestion": "日時のパース結果を検証し、不正データを除外またはエラーとして扱います。"
+      }
+    ],
+    "model_review": "O(n^2)集計、UTC固定による日付ずれ、不正timestampの扱いを指摘するとよい問題です。",
+    "model_refactor_policy": "Map<string, Set<string>>で1パス集計し、タイムゾーン仕様と不正日時の扱いを明示します。"
+  },
+  {
+    "id": "seed-advanced-005",
+    "user_id": null,
+    "language": "typescript",
+    "difficulty": "advanced",
+    "focus_area": "design",
+    "code_length": "long",
+    "scenario": "外部APIへ在庫更新を送信し、失敗時にリトライするコードです。",
+    "original_code": "type StockUpdate = {\n  sku: string;\n  quantity: number;\n};\n\nfunction sleep(ms: number) {\n  return new Promise((resolve) => setTimeout(resolve, ms));\n}\n\nexport async function syncStock(update: StockUpdate) {\n  for (let i = 0; i < 3; i++) {\n    try {\n      const response = await fetch(\"https://inventory.example.com/stocks\", {\n        method: \"POST\",\n        body: JSON.stringify(update),\n      });\n      return await response.json();\n    } catch (error) {\n      await sleep(1000);\n    }\n  }\n\n  return null;\n}\n",
+    "hidden_issues": [
+      {
+        "title": "HTTPエラーがリトライ対象にならない",
+        "description": "fetchは4xxや5xxではthrowしないため、失敗レスポンスでも即座にjsonを返そうとします。",
+        "severity": "high",
+        "suggestion": "response.okを確認し、リトライ対象のステータスを明示します。"
+      },
+      {
+        "title": "固定間隔リトライで外部APIに負荷をかけやすい",
+        "description": "全リクエストが1秒固定で再試行され、障害時にリクエストが集中しやすいです。",
+        "severity": "medium",
+        "suggestion": "指数バックオフとジッターを導入します。"
+      },
+      {
+        "title": "失敗理由を握りつぶしている",
+        "description": "最終的にnullを返すだけなので、呼び出し側が原因をログやUIに出せません。",
+        "severity": "high",
+        "suggestion": "最後のエラー情報を保持してthrowするか、失敗結果型で返します。"
+      },
+      {
+        "title": "入力検証とヘッダー指定がない",
+        "description": "skuやquantityの妥当性を確認せず、JSONのContent-Typeも指定していません。",
+        "severity": "medium",
+        "suggestion": "送信前に入力を検証し、Content-Type: application/jsonを設定します。"
+      }
+    ],
+    "model_review": "response.ok未確認、固定リトライ、失敗理由の消失、入力検証とJSONヘッダー不足を指摘するとよい問題です。",
+    "model_refactor_policy": "入力検証、HTTPステータス別の扱い、指数バックオフ、明確な失敗結果を実装します。"
+  }
+]
